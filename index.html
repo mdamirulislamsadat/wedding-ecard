@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="%LANG%">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <!-- %…% values are filled in per site from src/event-config.js (see vite.config.js) -->
+  <title>%TITLE%</title>
+  <meta name="description" content="%DESCRIPTION%" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#22081a" />
+  <!-- WhatsApp / social link preview. WhatsApp caches this: make it final before the first share. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="%SITE_URL%/" />
+  <meta property="og:title" content="%TITLE%" />
+  <meta property="og:description" content="%DESCRIPTION%" />
+  <meta property="og:image" content="%SITE_URL%/%OG_IMAGE%" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="%OG_ALT%" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="%TITLE%" />
+  <meta name="twitter:description" content="%DESCRIPTION%" />
+  <meta name="twitter:image" content="%SITE_URL%/%OG_IMAGE%" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="loader" role="status" aria-label="Loading">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" /></svg>
+  </div>
+
+  <!-- holud --><div id="leaves" aria-hidden="true"></div><!-- /holud -->
+  <div id="florets" aria-hidden="true"></div>
+
+  <section id="intro" aria-hidden="true">
+    <div class="dust"></div>
+    <div class="mono foil"><i class="sheen"></i></div>
+    <!-- holud --><div class="htitle"></div><!-- /holud -->
+    <div class="ground"></div>
+    <div class="procession"></div>
+  </section>
+
+  <main id="scene">
+    <div class="stack">
+      <!-- the two cards share one spot; the one not in front sits small at the screen edge -->
+      <div class="wedding" id="wedding" role="button" tabindex="0" aria-label="Open the wedding card">
+        <!-- back → front: open flap, inner card, cover front, closed flap, cord, flowers, seal -->
+        <div class="w-flap-back w-part"></div>
+        <div class="w-inner" role="img" aria-label="Wedding invitation card">
+          <div class="w-paper"></div>
+          <div class="w-foil foil"><i class="sheen"></i></div>
+        </div>
+        <div class="cover w-part"><div class="cover-mono foil"></div></div>
+        <div class="w-flap w-part">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L7.06 89.3Q8.4 100 10.36 100M100 0L92.94 89.3Q91.6 100 89.64 100" /></svg>
+        </div>
+        <img class="w-cords w-part" data-src="/assets/cords.webp" alt="" />
+        <img class="w-flowers w-part" data-src="/assets/flowers.webp" alt="" />
+        <img class="w-seal w-part" data-src="/assets/seal.webp" alt="" />
+      </div>
+      <!-- holud -->
+      <div class="holud" id="holud" role="button" tabindex="0" aria-label="হলুদ সন্ধ্যার কার্ড খুলুন">
+        <div class="shadow"></div>
+        <div class="front">
+          <div class="paper"></div>
+          <div class="ink"></div>
+          <i class="sheen"></i>
+          <a class="venue-spot" id="holud-spot" target="_blank" rel="noopener" aria-label="লোকেশন দেখুন — আন-নূর কনভেনশন হল"></a>
+        </div>
+        <canvas class="rice" aria-hidden="true"></canvas>
+      </div>
+      <button class="side-label left" id="label-holud" type="button"></button>
+      <button class="side-label right" id="label-wedding" type="button"></button>
+      <!-- /holud -->
+    </div>
+    <p class="hint" id="hint"></p>
+
+    <div class="infos">
+      <!-- holud -->
+      <section class="info holud-info" id="info-holud">
+        <div class="count" id="count-holud" role="timer"></div>
+        <div class="icons">
+          <a class="icon-link" id="map-holud" target="_blank" rel="noopener"><span class="ic"><!-- rickshaw.svg --></span><span class="cap"></span></a>
+          <a class="icon-link" id="cal-holud"><span class="ic"><svg viewBox="0 0 40 40"><use href="#cal" /><text x="20" y="29.6"></text></svg></span><span class="cap"></span></a>
+        </div>
+      </section>
+      <!-- /holud -->
+      <section class="info wedding-info" id="info-wedding">
+        <div class="count en" id="count-wedding" role="timer"></div>
+        <div class="icons">
+          <a class="icon-link" id="map-wedding" target="_blank" rel="noopener"><span class="ic">
+            <svg viewBox="70 30 160 125"><mask id="palki-icon" maskUnits="userSpaceOnUse" x="70" y="30" width="160" height="125"><g fill="#fff"><use href="#pc-palki" /></g></mask><rect x="70" y="30" width="160" height="125" fill="currentColor" mask="url(#palki-icon)" /></svg>
+          </span><span class="cap"></span></a>
+          <a class="icon-link" id="cal-wedding"><span class="ic"><svg viewBox="0 0 40 40"><use href="#cal" /><text x="20" y="30"></text></svg></span><span class="cap"></span></a>
+        </div>
+      </section>
+    </div>
+
+    <div class="sr-only">
+      <!-- holud -->
+      <h1>রাইসা ও সুদাইস এর হলুদ সন্ধ্যা</h1>
+      <p>হলুদ বাটা, মেহেদী বাটা শেষ হয়েছে সব। তোমরা সবাই আসবে কিন্তু করবো কলরব।</p>
+      <p>ড্রেস কোড : শাড়ী / পাঞ্জাবী</p>
+      <h2>অনুষ্ঠান সূচী</h2>
+      <p>তারিখ : ১৪ অক্টোবর ২০২৬, বুধবার। সময় : সন্ধ্যা ৭:০০ টা। স্থান : আন-নূর কনভেনশন হল, আফতাব নগর, বাড্ডা, ঢাকা।</p>
+      <p>আমন্ত্রণে... সাদাত, সামিন, রুবামা, রথি, তাসিন, আয়মান, নিলয়, সোয়াদ, ইলমা, ফারাবী, আরিয়া, হানিফা, হাফসা, নওশীন, এলনাজ, তাসফিয়া, রুসাফা, মাইদা, আদ্রাবা ও সাউদা</p>
+      <!-- /holud -->
+      <div lang="en">
+        <h2>Raisa weds Sudais — 16 October 2026</h2>
+        <p>بسم الله الرحمن الرحيم — "In the name of Almighty Allah, the most Gracious &amp; the most Merciful"</p>
+        <p>Assalamu Alaikum. We, Md. Zahirul Islam &amp; Fatema Islam cordially request the honor of your gracious presence at the Wedding Reception of our eldest son</p>
+        <p>Engr. Md. Ashraful Islam (Sudais) &amp; Kashfia Mobasshira (Raisa), eldest daughter of Adv. Kazi Manirul Hoque &amp; Khairun Nahar</p>
+        <p>In-Sha-Allah on Friday, October 16, 2026 at 7:30 pm. Venue: Gulshan Shooting Club, Gulshan, Dhaka.</p>
+        <p>Reception by: Sadat, Samin &amp; Robama. Contact: 01713011058 | 01997431869</p>
+      </div>
+    </div>
+  </main>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="cal" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <rect x="6" y="9" width="28" height="26" rx="3" /><path d="M6 16.5H34M13 5.5V12M27 5.5V12" />
+    </symbol>
+  </svg>
+  <button id="skip" type="button" hidden></button>
+  <div id="rotate"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Netlify: calendar files open the "Add to calendar" sheet on phones
+/holud.ics
+  Content-Type: text/calendar; charset=utf-8
+/reception.ics
+  Content-Type: text/calendar; charset=utf-8

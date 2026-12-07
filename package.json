@@ -1,0 +1,22 @@
+{
+  "name": "raisa-weds-sudais",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "dev:reception": "vite --host --mode reception",
+    "build": "vite build",
+    "build:reception": "vite build --mode reception",
+    "build:both": "vite build && vite build --mode reception",
+    "preview": "vite preview --host",
+    "assets": "node scripts/prepare-assets.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "gsap": "^3.13.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.5",
+    "vite": "^7.0.0"
+  }
+}

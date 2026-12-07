@@ -1,0 +1,182 @@
+/* Palette = colours sampled from the physical cards (see References/). */
+:root {
+  --bg: #3a1226;          /* table: darkened wine of the wedding paper */
+  --bg-deep: #22081a;
+  --wine: #7a2c4a;        /* wedding cover / card paper */
+  --gold: #e3c88f;        /* pale-gold foil */
+  --gold-hi: #f7ebcf;
+  --gold-lo: #a9854d;
+  --yellow: #f3dc1b;      /* Gaye Holud card */
+  --ink: #7e1631;         /* Gaye Holud print */
+  --hh: min(60dvh, calc(88vw / 0.7052)); /* height of the card in front */
+  --bn: 'Galada', 'Noto Sans Bengali', 'Bangla Sangam MN', sans-serif;
+  --en: 'Cormorant Garamond', Georgia, serif;
+  --foil: linear-gradient(120deg, var(--gold-lo) 0%, var(--gold) 28%, var(--gold-hi) 46%, var(--gold) 62%, var(--gold-lo) 100%);
+  /* paper grain: procedural, zero bytes to download */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* mask images; the "none yet" ones are set by JS, which picks the size for the screen (so nothing downloads twice) */
+  --none-yet: linear-gradient(transparent, transparent);
+  --m-shape: var(--none-yet);
+  --m-ink: var(--none-yet);
+  --m-shadow: url(/assets/holud-shadow-300.webp);
+  --m-mono: var(--none-yet);
+  --m-title: url(/assets/holud-title-700.webp);
+  --m-inner: var(--none-yet); /* wedding card: loaded once the first card is on screen */
+}
+@supports not (height: 1dvh) { :root { --hh: min(60vh, calc(88vw / 0.7052)); } }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  color: var(--gold);
+  font-family: var(--bn);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  background: var(--bg-deep);
+}
+body::before { /* fixed backdrop without background-attachment (janky on iOS) */
+  content: ''; position: fixed; inset: 0; z-index: -1;
+  background: radial-gradient(130% 85% at 50% 32%, #4a1631 0%, var(--bg) 48%, var(--bg-deep) 100%);
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* any element drawn through a mask image */
+.mono, .htitle, .cover-mono, .holud .front, .ink, .shadow, .w-foil {
+  -webkit-mask: var(--m) center / 100% 100% no-repeat;
+  mask: var(--m) center / 100% 100% no-repeat;
+}
+.foil { background: var(--foil); }
+.sheen {
+  position: absolute; inset: 0 -60%;
+  background: linear-gradient(100deg, transparent 42%, rgba(255, 250, 235, .6) 50%, transparent 58%);
+  visibility: hidden; /* GSAP owns its position (xPercent); shown only while sweeping */
+}
+
+/* ── loader: the thin ring from the cover ── */
+#loader { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: var(--bg-deep); }
+#loader svg { width: 56px; animation: spin 1.6s linear infinite; }
+#loader circle { fill: none; stroke: var(--gold); stroke-width: 1.4; stroke-dasharray: 190 62; stroke-linecap: round; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── intro ── */
+#intro { position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; visibility: hidden; pointer-events: none; }
+.mono { --m: var(--m-mono); position: relative; overflow: hidden; width: min(70vw, 340px); aspect-ratio: 1.0757; margin-bottom: 10dvh; opacity: 0; }
+.htitle { --m: var(--m-title); position: absolute; width: min(74vw, 360px); aspect-ratio: 2.3614; margin-bottom: 10dvh; background: var(--yellow); opacity: 0; }
+.procession, .ground { position: absolute; bottom: calc(9dvh + env(safe-area-inset-bottom)); }
+.procession { left: 0; height: clamp(64px, 11dvh, 120px); aspect-ratio: 830 / 215; color: var(--gold); }
+.procession svg { display: block; width: 100%; height: 100%; }
+.ground { left: 5vw; right: 5vw; height: 1px; background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent); opacity: 0; }
+.dust { position: absolute; inset: 0; }
+.dust i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--gold-hi); opacity: 0; }
+
+/* ── scene: the cards on the table ── */
+#scene {
+  position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column; align-items: center;
+  padding: calc(env(safe-area-inset-top) + 3dvh) 16px calc(env(safe-area-inset-bottom) + 24px);
+  visibility: hidden;
+  overflow: hidden; overflow: clip; /* parked cards hang off the edges; never let the phone zoom out for them */
+}
+.stack { position: relative; width: 100%; height: calc(var(--hh) + 2dvh); display: grid; place-items: center; touch-action: pan-y; /* pinch = our card zoom */ }
+.stack > .holud, .stack > .wedding { grid-area: 1 / 1; cursor: pointer; }
+
+/* Wedding cover, rebuilt from the photo: paper + foil in CSS, the seal/flowers/cord as photo cut-outs.
+   Positions are % of the cover, measured on the scan (scripts/prepare-assets.mjs prints them). */
+.wedding { position: relative; height: var(--hh); aspect-ratio: .657; }
+.cover, .w-flap, .w-flap-back, .w-paper {
+  position: absolute; background: var(--grain), var(--wine);
+}
+.cover { inset: 0; border-radius: 3px; box-shadow: 0 22px 44px rgba(0, 0, 0, .5); }
+.cover-mono { --m: var(--m-mono); position: absolute; left: 24.4%; top: 56%; width: 54%; aspect-ratio: 1.0757; }
+/* tuck flap: closed it shows only the two die-cut lines; it folds up and its inside stands above the top edge */
+.w-flap { left: 16.7%; width: 66.6%; top: 0; height: 10.3%; transform-origin: 50% 0;
+  clip-path: polygon(0 0, 100% 0, 92.94% 89.3%, 91.6% 97%, 89.64% 100%, 10.36% 100%, 8.4% 97%, 7.06% 89.3%); }
+.w-flap svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.w-flap path { fill: none; stroke: rgba(35, 0, 18, .55); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.w-flap-back { left: 16.7%; width: 66.6%; bottom: 100%; height: 14%; transform-origin: 50% 100%; transform: scaleY(0);
+  background: var(--grain), linear-gradient(rgba(0, 0, 0, .14), rgba(0, 0, 0, .06)), var(--wine);
+  clip-path: polygon(0 100%, 100% 100%, 92.94% 26%, 89% 6%, 84% 0, 16% 0, 11% 6%, 7.06% 26%); }
+.w-cords, .w-flowers, .w-seal { position: absolute; display: block; height: auto; }
+.w-cords { left: 0; top: 26.33%; width: 100%; }
+.w-flowers { left: 15.22%; top: 17.33%; width: 25.42%; }
+.w-seal { left: 16.84%; top: 28%; width: 18.32%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
+/* the inner card waits in the pocket: 96% of the cover's height, centred */
+.w-inner { position: absolute; left: 4.44%; top: 2%; width: 91.12%; height: 96%; box-shadow: 0 16px 36px rgba(0, 0, 0, .45); }
+.w-paper { inset: 0; }
+.w-foil { --m: var(--m-inner); position: absolute; inset: 0; overflow: hidden; }
+.w-inner .sheen { inset: 0; }
+
+.holud { position: relative; height: var(--hh); aspect-ratio: .7052; outline-offset: 6px; }
+/* the die-cut shape masks the whole face (still), so the moving light sweep can't shine past the card's edge */
+.holud .front { --m: var(--m-shape); position: absolute; inset: 0; }
+.paper { position: absolute; inset: 0; background: var(--grain), var(--yellow); }
+.ink { --m: var(--m-ink); position: absolute; inset: 0; background: var(--ink); }
+.holud .front .sheen { inset: 0; background: linear-gradient(100deg, transparent 38%, rgba(255, 255, 240, .5) 50%, transparent 62%); }
+/* same size as the card, dropped straight down a little — like the wedding card's shadow */
+.shadow { --m: var(--m-shadow); position: absolute; inset: 2% 0 -2% 0; background: rgba(0, 0, 0, .5); }
+.venue-spot { position: absolute; left: 22%; right: 20%; top: 66%; height: 7%; border-radius: 6px; }
+.holud:not(.opened) .venue-spot, .is-side .venue-spot { pointer-events: none; }
+.rice { position: absolute; left: -15%; top: -2%; width: 130%; height: calc(102% + 38dvh); pointer-events: none; }
+
+/* labels under the small card at each screen edge */
+.side-label { /* narrow (≤74px) so it never covers the writing on the card in front */
+  position: absolute; z-index: 4; top: calc(50% + 84px); width: 68px; padding: 6px 5px 4px;
+  border: 0; border-radius: 12px; font: inherit; font-size: .86rem; line-height: 1.25; text-align: center; cursor: pointer; visibility: hidden;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .4);
+}
+.side-label::after { content: ''; position: absolute; inset: -6px; } /* 44px+ touch target */
+.side-label.left { left: 4px; background: var(--yellow); color: var(--ink); }
+.side-label.right { right: 4px; background: var(--foil); color: var(--bg-deep); }
+
+/* fixed height: the countdown below sits at the same place whether or not a hint is showing */
+.hint { margin: 10px 0 0; min-height: 1.75rem; line-height: 1.75rem; font-size: 1.05rem; color: var(--yellow); visibility: hidden; text-align: center; }
+.hint.en { font: italic 500 1.2rem var(--en); color: var(--gold); }
+
+/* ── details under the card in front ── */
+.infos { display: grid; width: min(100%, 400px); margin-top: 12px; }
+.info { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 18px; visibility: hidden; }
+.count { display: flex; gap: 6px; min-height: 58px; }
+.count .u { min-width: 54px; padding: 6px 4px 5px; border-radius: 8px; text-align: center; line-height: 1.15; background: var(--yellow); color: var(--ink); }
+.count b { display: block; font-size: 1.4rem; font-weight: 400; }
+.count small { font-size: .74rem; }
+.count .msg { margin: 0; max-width: 300px; text-align: center; color: var(--yellow); font-size: 1.05rem; line-height: 1.5; }
+.count.en { font-family: var(--en); font-style: italic; }
+.count.en .u { background: transparent; color: var(--gold); border: 1px solid var(--gold); box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 3px rgba(227, 200, 143, .55); }
+.count.en b { font-size: 1.55rem; font-weight: 500; }
+.count.en small { font-size: .8rem; }
+.count.en .msg { color: var(--gold); font-size: 1.2rem; }
+
+.icons { display: flex; justify-content: center; gap: 30px; }
+.icon-link { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 104px; text-decoration: none; color: var(--yellow); text-align: center; }
+.wedding-info .icon-link { color: var(--gold); font-family: var(--en); font-style: italic; font-size: 1.08rem; }
+/* double ring, like the frame on the wedding card */
+.ic { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; border: 1px solid currentColor; box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 4px currentColor; }
+.ic svg { width: 34px; height: 34px; overflow: visible; }
+.ic text { fill: currentColor; stroke: none; font-size: 11.5px; text-anchor: middle; }
+.wedding-info .ic svg[viewBox^="70"] { width: 42px; }
+#map-holud svg { width: 46px; }
+.cap { font-size: .9rem; line-height: 1.25; }
+.icon-link:active .ic { transform: scale(.94); }
+
+.side-label:focus-visible, .icon-link:focus-visible, .holud:focus-visible, .wedding:focus-visible, #skip:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+
+/* ── particles ── */
+#leaves, #florets { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.leaf { position: absolute; top: 0; left: 0; width: 9px; height: 15px; border-radius: 0 100% 0 100%; background: var(--yellow); }
+.floret { /* a tiny baby's-breath cluster */
+  position: absolute; top: 0; left: 0; width: 9px; height: 9px;
+  background: radial-gradient(circle at 30% 35%, #fbf6ea 0 1.7px, transparent 2px), radial-gradient(circle at 72% 30%, #f3ead6 0 1.5px, transparent 1.8px), radial-gradient(circle at 52% 74%, #fffaf0 0 1.8px, transparent 2.1px);
+}
+
+/* ── chrome ── */
+#skip {
+  position: fixed; z-index: 30; top: calc(env(safe-area-inset-top) + 10px); right: 12px;
+  min-height: 44px; padding: 0 16px; border: 1px solid rgba(227, 200, 143, .45); border-radius: 999px;
+  background: rgba(34, 8, 26, .55); color: var(--gold); font: italic 500 1.05rem var(--en); cursor: pointer;
+}
+#rotate { display: none; position: fixed; inset: 0; z-index: 50; place-items: center; padding: 24px; text-align: center; background: var(--bg-deep); color: var(--gold); font-size: 1.1rem; }
+@media (orientation: landscape) and (max-height: 500px) { #rotate { display: grid; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #loader svg { animation: none; }
+}

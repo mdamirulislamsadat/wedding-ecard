@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 215" aria-hidden="true">
+  <!-- Wedding procession (two decorated elephants, palki with four bearers), drawn as one
+       gold cut-out: everything below is a mask, black strokes are holes in the "foil". -->
+  <style>.pc-cut{fill:none;stroke:#000;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pc-dot{fill:#000}</style>
+  <defs>
+    <g id="pc-elephant">
+      <path d="M38 92C36 62 62 40 100 36C128 33 146 40 156 40C166 34 176 30 186 32C204 35 214 50 214 66C214 76 211 84 212 92C214 108 222 122 232 116C240 112 242 98 236 90C232 86 228 90 230 96C232 104 226 110 220 106C214 102 206 100 200 100C194 100 190 104 190 110L192 168L168 168L166 128C150 130 118 130 98 126L98 168L72 168C70 146 64 126 50 112C42 104 38 98 38 92Z"/>
+      <path d="M40 76C32 90 30 104 32 118L28 126L36 126L35 118C34 104 36 92 44 82Z"/>
+      <path d="M80 40V16H140V38Z"/>
+      <path d="M76 18C82 0 96 -10 110 -10C124 -10 138 0 144 18Z"/>
+      <path d="M108 -10L110 -24L112 -10Z"/><circle cx="110" cy="-26" r="3"/>
+      <path class="pc-cut" d="M76 18H144M90 20V36M130 20V36M110 20V36"/>
+      <path class="pc-cut" d="M66 44C64 70 64 96 68 116Q74 122 80 116Q86 122 92 116Q98 122 104 116Q110 122 116 116Q122 122 128 116Q134 122 140 116Q146 122 152 116C154 94 154 66 152 42"/>
+      <path class="pc-cut" d="M72 50C71 74 71 96 74 108M146 48C148 72 148 92 146 108"/>
+      <circle class="pc-cut" cx="109" cy="80" r="13"/><circle class="pc-cut" cx="109" cy="80" r="5"/>
+      <circle class="pc-dot" cx="109" cy="63" r="1.8"/><circle class="pc-dot" cx="109" cy="97" r="1.8"/>
+      <circle class="pc-dot" cx="92" cy="80" r="1.8"/><circle class="pc-dot" cx="126" cy="80" r="1.8"/>
+      <path class="pc-cut" d="M170 40C154 46 152 80 162 96C172 108 188 100 186 86"/>
+      <circle class="pc-dot" cx="199" cy="58" r="2.4"/>
+      <path class="pc-cut" d="M188 36Q204 40 210 56M200 44L203 56"/>
+      <path class="pc-cut" d="M170 156H190M74 156H96M216 108L222 114"/>
+    </g>
+    <g id="pc-palki">
+      <path d="M4 44C20 40 280 40 296 44" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+      <path d="M88 66C108 46 192 46 212 66Z"/>
+      <rect x="98" y="64" width="104" height="76"/>
+      <rect x="92" y="138" width="116" height="8" rx="2"/>
+      <rect x="100" y="145" width="8" height="7"/><rect x="192" y="145" width="8" height="7"/>
+      <path class="pc-cut" d="M90 65H210M108 70V134M192 70V134M128 137V96Q150 72 172 96V137M135 137V100Q150 84 165 100V137"/>
+      <circle class="pc-dot" cx="104" cy="60" r="1.6"/><circle class="pc-dot" cx="120" cy="55" r="1.6"/><circle class="pc-dot" cx="135" cy="53" r="1.6"/>
+      <circle class="pc-dot" cx="165" cy="53" r="1.6"/><circle class="pc-dot" cx="180" cy="55" r="1.6"/><circle class="pc-dot" cx="196" cy="60" r="1.6"/>
+    </g>
+    <g id="pc-bearer">
+      <circle cx="4" cy="30" r="7.5"/>
+      <path d="M-4 27Q4 19 12 26L12 29Q4 23 -4 30Z"/>
+      <path d="M-5 42Q2 37 10 42L13 66Q12 76 10 80L-7 80Q-9 70 -8 60Z"/>
+      <path d="M7 44Q14 46 18 40L15 36Q12 41 7 41Z"/>
+      <path d="M-5 46Q-13 58 -11 71L-7 71Q-8 58 -1 48Z"/>
+      <path d="M-9 78L12 78L16 104Q6 108 2 102Q-4 108 -12 104Z"/>
+      <path d="M6 100L12 102L22 134L20 164L27 168L14 168L14 136Z"/>
+      <path d="M-8 100L-2 102L-6 136L-15 163L-22 166L-21 160L-13 134Z"/>
+    </g>
+    <mask id="pc-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="830" height="215">
+      <g fill="#fff">
+        <use href="#pc-elephant" transform="translate(0 40)"/>
+        <g transform="translate(262 40)">
+          <use href="#pc-bearer" x="22"/><use href="#pc-bearer" x="66"/>
+          <use href="#pc-palki"/>
+          <use href="#pc-bearer" x="234"/><use href="#pc-bearer" x="278"/>
+        </g>
+        <use href="#pc-elephant" transform="translate(586 40)"/>
+      </g>
+    </mask>
+  </defs>
+  <rect width="830" height="215" fill="currentColor" mask="url(#pc-mask)"/>
+</svg>
